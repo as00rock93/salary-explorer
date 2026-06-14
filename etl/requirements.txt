@@ -1,0 +1,5 @@
+# The stub uses only the stdlib so `npm run build` works with zero installs.
+# Uncomment when you swap in the real pipeline:
+# polars>=1.0
+# requests>=2.32
+# pyarrow>=16.0    # for parquet handoff if you prefer it over json

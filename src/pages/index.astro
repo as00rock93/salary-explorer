@@ -1,0 +1,22 @@
+---
+import Base from "../layouts/Base.astro";
+import rows from "../data/salaries.json";
+
+const MIN_SAMPLE = 5;
+const seen = new Map<string, { slug: string; label: string }>();
+for (const r of rows as any[]) {
+  if (r.n < MIN_SAMPLE) continue;
+  const slug = `${r.role}-${r.city}`;
+  if (!seen.has(slug)) seen.set(slug, { slug, label: `${r.role_name} — ${r.city_name}` });
+}
+const links = [...seen.values()].sort((a, b) => a.label.localeCompare(b.label));
+---
+<Base
+  title="Tech & Data Salary Explorer (India)"
+  description="Percentile salary bands for data and engineering roles across Indian cities, by experience.">
+  <h1>Tech &amp; Data Salary Explorer</h1>
+  <p>Percentile salary bands by role, city, and experience. {links.length} pages live.</p>
+  <ul>
+    {links.map(l => <li><a href={`/salary/${l.slug}`}>{l.label}</a></li>)}
+  </ul>
+</Base>

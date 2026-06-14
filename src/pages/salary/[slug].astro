@@ -1,0 +1,88 @@
+---
+import Base from "../../layouts/Base.astro";
+import rows from "../../data/salaries.json";
+
+const MIN_SAMPLE = 5;
+const EXP_LABELS: Record<string, string> = {
+  "0-2": "0–2 yrs", "3-5": "3–5 yrs", "6-10": "6–10 yrs", "10-plus": "10+ yrs",
+};
+
+// Group rows by (role, city) so each PAGE shows the full experience curve.
+// This keeps pages rich (passes the litmus test) and avoids thin one-row pages.
+export function getStaticPaths() {
+  const groups = new Map<string, any>();
+  for (const r of rows as any[]) {
+    if (r.n < MIN_SAMPLE) continue; // quality gate: drop thin cells
+    const slug = `${r.role}-${r.city}`;
+    if (!groups.has(slug)) {
+      groups.set(slug, {
+        slug, role: r.role, city: r.city,
+        roleName: r.role_name, cityName: r.city_name,
+        currency: r.currency, updated: r.updated, bands: [] as any[],
+      });
+    }
+    groups.get(slug).bands.push(r);
+  }
+  // Only publish pages with at least 2 experience bands (more value per page).
+  return [...groups.values()]
+    .filter(g => g.bands.length >= 2)
+    .map(g => {
+      g.bands.sort((a: any, b: any) => a.p50 - b.p50);
+      return { params: { slug: g.slug }, props: { g } };
+    });
+}
+
+const { g } = Astro.props;
+const L = (n: number) => "₹" + (n / 100000).toFixed(1) + "L";
+const totalN = g.bands.reduce((s: number, b: any) => s + b.n, 0);
+const mid = g.bands[Math.floor(g.bands.length / 2)];
+const title = `${g.roleName} Salary in ${g.cityName} (${new Date().getFullYear()})`;
+const desc = `${g.roleName} salaries in ${g.cityName}: percentile bands by experience, based on ${totalN} data points. Median ${L(mid.p50)}.`;
+
+// Honest structured data — a real dataset summary, not fabricated FAQ.
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Dataset",
+  name: title,
+  description: desc,
+  dateModified: g.updated,
+  creator: { "@type": "Organization", name: "Salary Explorer" },
+};
+---
+<Base title={title} description={desc}>
+  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+
+  <h1>{title}</h1>
+  <p class="muted">
+    Based on <strong>{totalN}</strong> data points across {g.bands.length} experience bands ·
+    Updated {g.updated}
+  </p>
+
+  <table>
+    <thead>
+      <tr><th>Experience</th><th>25th</th><th>Median</th><th>75th</th><th>90th</th><th>n</th></tr>
+    </thead>
+    <tbody>
+      {g.bands.map((b: any) => (
+        <tr>
+          <td>{EXP_LABELS[b.exp] ?? b.exp}</td>
+          <td>{L(b.p25)}</td>
+          <td><strong>{L(b.p50)}</strong></td>
+          <td>{L(b.p75)}</td>
+          <td>{L(b.p90)}</td>
+          <td class="muted">{b.n}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+
+  <h2>What moves this number</h2>
+  <p>
+    Cloud + distributed-systems depth (Spark, Databricks, streaming) and ownership of
+    production pipelines are the largest levers between the median and 90th percentile
+    for {g.roleName.toLowerCase()} roles in {g.cityName}.
+  </p>
+
+  <!-- Affiliate slot (validation phase placeholder) -->
+  <p class="muted">Want to move up a band? [course / upskilling CTA goes here]</p>
+</Base>

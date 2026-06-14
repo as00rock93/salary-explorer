@@ -1,0 +1,17 @@
+{
+  "name": "salary-explorer",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "data": "python3 etl/build_dataset.py",
+    "dev": "astro dev",
+    "build": "npm run data && astro build",
+    "build:nodata": "astro build",
+    "preview": "astro preview",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "astro": "^5.6.0"
+  }
+}

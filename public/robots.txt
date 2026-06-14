@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# TODO: add your real domain after deploy
+# Sitemap: https://your-domain.com/sitemap-index.xml

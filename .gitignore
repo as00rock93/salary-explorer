@@ -1,0 +1,19 @@
+# build output
+dist/
+.astro/
+
+# deps
+node_modules/
+
+# python
+__pycache__/
+*.pyc
+.venv/
+
+# env / secrets
+.env
+.env.*
+
+# os
+.DS_Store
+Thumbs.db
