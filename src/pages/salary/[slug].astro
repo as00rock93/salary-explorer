@@ -2,7 +2,6 @@
 import Base from "../../layouts/Base.astro";
 import rows from "../../data/salaries.json";
 
-const MIN_SAMPLE = 5;
 const EXP_LABELS: Record<string, string> = {
   "0-2": "0–2 yrs", "3-5": "3–5 yrs", "6-10": "6–10 yrs", "10-plus": "10+ yrs",
 };
@@ -10,6 +9,7 @@ const EXP_LABELS: Record<string, string> = {
 // Group rows by (role, city) so each PAGE shows the full experience curve.
 // This keeps pages rich (passes the litmus test) and avoids thin one-row pages.
 export function getStaticPaths() {
+  const MIN_SAMPLE = 5; // must live inside: getStaticPaths runs in an isolated scope
   const groups = new Map<string, any>();
   for (const r of rows as any[]) {
     if (r.n < MIN_SAMPLE) continue; // quality gate: drop thin cells
